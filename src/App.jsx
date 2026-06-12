@@ -1,12 +1,28 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import MovieCard from './components/MovieCard.jsx'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { fetchTrendingMovies } from './api/tmdb.js'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [movies, setMovies] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    async function loadMovies() {
+      try {
+        setLoading(true)
+        setError(null)
+        const data = await fetchTrendingMovies()
+        setMovies(data)
+      } catch (err) {
+        setError('Failed to load movies. Please try again later.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadMovies()
+  }, [])
 
   return (
     <div className="p-4 max-w-6xl mx-auto">
@@ -19,11 +35,22 @@ function App() {
         Toggle Dark Mode
       </button>
       <h1 className="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Trending Movies</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <MovieCard title="Inception" year="2010" rating={8.8} />
-        <MovieCard title="The Dark Knight" year="2008" rating={9.0} />
-        <MovieCard title="Parasite" year="2019" rating={8.6} />
-      </div>
+
+      {loading && (
+        <p className="text-gray-600 dark:text-gray-400">Loading movies...</p>
+      )}
+
+      {error && (
+        <p className="text-red-500">{error}</p>
+      )}
+
+      {!loading && !error && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {movies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
