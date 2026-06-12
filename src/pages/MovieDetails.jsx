@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { fetchMovieById } from '../api/tmdb.js'
 
 export default function MovieDetails() {
@@ -33,10 +34,20 @@ export default function MovieDetails() {
   const runtime = movie.runtime ? `${movie.runtime} min` : 'N/A'
 
   return (
-    <div className="max-w-4xl mx-auto p-4">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="max-w-4xl mx-auto p-4"
+    >
       <Link to="/" className="text-blue-600 hover:underline mb-4 inline-block">← Back to Home</Link>
       <div className="flex flex-col md:flex-row gap-6">
-        <div className="flex-shrink-0">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2, duration: 0.4 }}
+          className="flex-shrink-0"
+        >
           {movie.poster_path ? (
             <img
               src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
@@ -48,15 +59,19 @@ export default function MovieDetails() {
               No Image
             </div>
           )}
-        </div>
-        <div>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3, duration: 0.4 }}
+        >
           <h1 className="text-3xl font-bold mb-2 dark:text-white">{movie.title}</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-2">{year} • ⭐ {movie.vote_average}/10</p>
           <p className="text-gray-600 dark:text-gray-400 mb-4">{runtime} • {genres}</p>
           <h2 className="text-xl font-semibold mb-2 dark:text-white">Overview</h2>
           <p className="text-gray-700 dark:text-gray-300">{movie.overview || 'No overview available.'}</p>
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   )
 }
