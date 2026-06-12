@@ -1,12 +1,32 @@
-import { Link } from 'react-router-dom';
-import { IMAGE_BASE_URL } from '../api/tmdb.js';
+import { Link } from 'react-router-dom'
+import { IMAGE_BASE_URL } from '../api/tmdb.js'
+import { useFavorites } from '../context/FavoritesContext.jsx'
+import { FaHeart, FaRegHeart } from 'react-icons/fa'
 
 export default function MovieCard({ movie }) {
-  const { title, release_date, vote_average, poster_path } = movie;
+  const { title, release_date, vote_average, poster_path, id } = movie;
   const year = release_date ? release_date.slice(0, 4) : 'N/A';
+  const { addFavorite, removeFavorite, isFavorite } = useFavorites();
+  const favorited = isFavorite(id);
+
+  function handleFavoriteClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (favorited) {
+      removeFavorite(id);
+    } else {
+      addFavorite(movie);
+    }
+  }
 
   return (
-    <Link to={`/movie/${movie.id}`} className="block border rounded-lg p-4 bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow">
+    <Link to={`/movie/${id}`} className="relative block border rounded-lg p-4 bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow">
+      <button
+        onClick={handleFavoriteClick}
+        className="absolute top-2 right-2 p-2 bg-white dark:bg-gray-700 rounded-full shadow-md z-10"
+      >
+        {favorited ? <FaHeart className="text-red-500" /> : <FaRegHeart className="text-gray-400" />}
+      </button>
       {poster_path ? (
         <img
           src={`${IMAGE_BASE_URL}${poster_path}`}
@@ -23,5 +43,5 @@ export default function MovieCard({ movie }) {
         {year} • ⭐ {vote_average}/10
       </p>
     </Link>
-  );
+  )
 }
