@@ -14,7 +14,7 @@ export default function Home() {
   const [genres, setGenres] = useState([])
   const [selectedGenre, setSelectedGenre] = useState(null)
 
-  // Refs so the intersection observer always has current values
+  // Refs for tracking current state in scroll handler
   const loadingRef = useRef(loading)
   loadingRef.current = loading
   const loadingMoreRef = useRef(loadingMore)
@@ -23,7 +23,6 @@ export default function Home() {
   pageRef.current = page
   const totalPagesRef = useRef(totalPages)
   totalPagesRef.current = totalPages
-  const sentinelRef = useRef(null)
 
   // Fetch genres on mount
   useEffect(() => {
@@ -50,19 +49,22 @@ export default function Home() {
     loadMovies()
   }, [page])
 
-  // Intersection Observer for infinite scroll
+  // Scroll-based infinite scroll
   useEffect(() => {
-    const el = sentinelRef.current
-    if (!el) return
+    function handleScroll() {
+      if (loadingRef.current || loadingMoreRef.current || pageRef.current >= totalPagesRef.current) return
 
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !loadingRef.current && !loadingMoreRef.current && pageRef.current < totalPagesRef.current) {
+      const scrollHeight = document.documentElement.scrollHeight
+      const scrollTop = document.documentElement.scrollTop
+      const clientHeight = document.documentElement.clientHeight
+
+      if (scrollHeight - scrollTop - clientHeight < 300) {
         setPage(prev => prev + 1)
       }
-    }, { threshold: 0.1 })
+    }
 
-    observer.observe(el)
-    return () => observer.disconnect()
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   // Filter movies by selected genre
@@ -105,10 +107,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Sentinel element for infinite scroll detection */}
-      {!loading && !loadingMore && page < totalPages && (
-        <div ref={sentinelRef} className="h-10" />
-      )}
     </div>
   )
 }
