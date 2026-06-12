@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { IMAGE_BASE_URL } from '../api/tmdb.js';
 
 export default function MovieCard({ movie }) {
@@ -5,7 +6,7 @@ export default function MovieCard({ movie }) {
   const year = release_date ? release_date.slice(0, 4) : 'N/A';
 
   return (
-    <div className="border rounded-lg p-4 bg-white dark:bg-gray-800 shadow-sm">
+    <Link to={`/movie/${movie.id}`} className="block border rounded-lg p-4 bg-white dark:bg-gray-800 shadow-sm hover:shadow-md transition-shadow">
       {poster_path ? (
         <img
           src={`${IMAGE_BASE_URL}${poster_path}`}
@@ -21,6 +22,6 @@ export default function MovieCard({ movie }) {
       <p className="text-gray-600 dark:text-gray-400 text-sm">
         {year} • ⭐ {vote_average}/10
       </p>
-    </div>
+    </Link>
   );
 }

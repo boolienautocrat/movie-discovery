@@ -10,4 +10,11 @@ export async function fetchTrendingMovies() {
   return response.data.results;
 }
 
+export async function fetchMovieById(movieId) {
+  const response = await axios.get(`${BASE_URL}/movie/${movieId}`, {
+    params: { api_key: API_KEY },
+  });
+  return response.data;
+}
+
 export const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w342';
